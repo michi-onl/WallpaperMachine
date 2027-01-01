@@ -923,8 +923,8 @@ continues without sound. The controls below follow the selected display.
 - The wallpaper's own sound, in one row: a mute button and a volume slider, the inspector's **Mute
   this wallpaper** and **Volume** defaults, saved when the slider is let go or moved by a key.
   Displays with their own sound choices keep them; the controls' help points to
-  **Settings → Displays** to adjust those. While **Mute All** is on, both lock, and its switch
-  stands under them with a note that says why unless **More options** already shows it. An open
+  **Settings → Displays** to adjust those. The **Mute all wallpapers** switch under
+  them turns global mute on or off; while it is on, both lock and the slider's help says why. An open
   control panel's inspector showing another wallpaper keeps its options, and a drag on them goes on.
 - A quick switcher of eight wallpapers with three tabs: **Favorites**, **Recent** (the ones used on
   the display most recently, newest first, other than the one it showed) and **Library**. Favorites
@@ -951,7 +951,6 @@ continues without sound. The controls below follow the selected display.
     wallpaper. If the display shows another wallpaper by the time the change runs, it is refused
     under the panel. A web page always fills its window, so a web wallpaper has neither control.
     As with the sound, an open inspector showing another wallpaper keeps its options.
-  - **Mute All**, which turns global mute on or off.
   - **Energy use**: what the app draws now, as Settings → Performance measures it
     ([Energy use](performance.md#energy-use)): the total with its grade's color, and under it the
     grade and the battery share on a Mac with a battery or, for a figure a plain video

@@ -18,8 +18,8 @@ struct StatusPanelRoot: View {
 }
 
 /// The panel a click on the menu bar icon opens: the chosen display's wallpaper with its state,
-/// favorite heart and transport, its own volume, a quick switcher of eight wallpapers, and the way
-/// to the control panel, Settings and Quit. Scaling, Mute All and the energy use are under More
+/// favorite heart and transport, its own volume and Mute all wallpapers, a quick switcher of eight wallpapers,
+/// and the way to the control panel, Settings and Quit. Scaling and the energy use are under More
 /// options.
 ///
 /// Covers start with stamped stills. While the popover is visible, eligible local previews can
@@ -79,9 +79,9 @@ struct StatusPanelView: View {
       } else if let display = panel.playbackTarget {
         StatusPanelNowPlaying()
         StatusPanelTransport(display: display)
-        if panel.wallpaper != nil || panel.wallpapersMuted { StatusPanelSound() }
+        StatusPanelSound()
         StatusPanelSwitcher(display: display)
-        StatusPanelOptions(display: display)
+        if panel.offersScaling || controller.hasEnergy { StatusPanelOptions(display: display) }
       }
       if let update = panel.update {
         Button { controller.openUpdates() } label: {
@@ -466,8 +466,8 @@ private struct StatusPanelTransport: View {
   }
 }
 
-/// The wallpaper's own mute and volume, as the inspector sets them. While Mute All is on they are
-/// locked, and with More options closed its switch stands here, so the way back to sound is in view.
+/// The wallpaper's own mute and volume, as the inspector sets them, locked while all are muted. That
+/// switch is always under them, so nothing below moves when it is used or More options opens.
 private struct StatusPanelSound: View {
   @Environment(StatusPanelController.self) private var controller
   @Environment(\.panelTheme) private var theme
@@ -478,7 +478,7 @@ private struct StatusPanelSound: View {
       if let wallpaper = panel.wallpaper, let display = panel.playbackTarget {
         volumeRow(wallpaper.id, on: display)
       }
-      if panel.wallpapersMuted, !controller.showsOptions { StatusPanelMuteAll() }
+      StatusPanelMuteAll()
     }
   }
 
@@ -520,7 +520,10 @@ private struct StatusPanelSound: View {
         Spacer(minLength: 0)
       }
     }
-    .help(L("Default sound settings for this wallpaper. Settings → Displays can set volume and mute separately for each display."))
+    .help(
+      mutesAll
+        ? L("Mute all wallpapers is on. Turn it off to change the volume.")
+        : L("Default sound settings for this wallpaper. Settings → Displays can set volume and mute separately for each display."))
   }
 
   private func setVolume(
@@ -540,18 +543,18 @@ private struct StatusPanelMuteAll: View {
   var body: some View {
     let isOn = controller.panel.wallpapersMuted
     HStack(spacing: 8) {
-      VStack(alignment: .leading, spacing: 2) {
-        Text("Mute All")
+      Group {
+        // Circled, so it is not taken for the wallpaper's own speaker right above it.
+        Image(systemName: "speaker.slash.circle.fill")
+          .font(.panel(.headline))
+          .frame(width: 32)
+        Text("Mute all wallpapers")
           .font(.panel(.callout))
-          .foregroundStyle(theme.surface.text.color)
-        if isOn {
-          Text("Mute All is on, so every wallpaper is silent.")
-            .font(.panel(.footnote))
-            .foregroundStyle(theme.surface.onGlass.color)
-            .fixedSize(horizontal: false, vertical: true)
-        }
+          .fixedSize(horizontal: false, vertical: true)
+          .frame(maxWidth: .infinity, alignment: .leading)
       }
-      .frame(maxWidth: .infinity, alignment: .leading)
+      .foregroundStyle(theme.surface.text.color)
+      .accessibilityHidden(true)
       Toggle(isOn: Binding(
         get: { isOn },
         set: { muted in
@@ -560,20 +563,20 @@ private struct StatusPanelMuteAll: View {
           }
         }
       )) {
-        Text("Mute All")
+        Text("Mute all wallpapers")
       }
       .toggleStyle(.switch)
       .labelsHidden()
       .controlSize(.small)
       .disabled(controller.isBusy(controller.key("muteAll")))
-      .accessibilityLabel(Text("Mute All"))
+      .accessibilityLabel(Text("Mute all wallpapers"))
       .accessibilityIdentifier("status-panel-mute-all")
     }
   }
 }
 
-/// What is set once and then left alone, folded away: how the wallpaper is scaled, Mute All and the
-/// energy the app uses, which is measured only while this is open.
+/// What is set once and then left alone, folded away: how the wallpaper is scaled and the energy
+/// the app uses, which is measured only while this is open.
 private struct StatusPanelOptions: View {
   let display: WallpaperDisplayTarget
   @Environment(StatusPanelController.self) private var controller
@@ -611,7 +614,6 @@ private struct StatusPanelOptions: View {
             StatusPanelScaling(wallpaperID: wallpaper, display: display)
               .id(wallpaper).id(display)
           }
-          StatusPanelMuteAll()
           if controller.hasEnergy { StatusPanelEnergy() }
         }
         .padding(12)
@@ -923,7 +925,16 @@ struct StatusPanelEnergyReading: View {
       if reading.status == .ready {
         let note = reading.caveats.first?.title
           ?? [reading.levelTitle, reading.batteryShareNote].compactMap { $0 }.joined(separator: " · ")
-        if !note.isEmpty { Text(verbatim: note).fixedSize(horizontal: false, vertical: true) }
+        if !note.isEmpty {
+          // Under the figure it explains: on glass both lines share one ink, so on the left it reads as a title.
+          Text(verbatim: note)
+            .multilineTextAlignment(.trailing)
+            .fixedSize(horizontal: false, vertical: true)
+            .frame(maxWidth: .infinity, alignment: .trailing)
+        }
+      } else if reading.status == .measuring {
+        // Holds the note's line, so the panel does not grow when the first reading arrives.
+        Text(verbatim: " ")
       }
     }
     .font(.panel(.footnote))

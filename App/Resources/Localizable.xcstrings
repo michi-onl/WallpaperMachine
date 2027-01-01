@@ -6424,6 +6424,9 @@
     "Mute all wallpapers" : {
       "localizations" : {"pt-BR" : {"stringUnit" : {"state" : "translated", "value" : "Silenciar todos os papéis de parede"}}, "ko" : {"stringUnit" : {"state" : "translated", "value" : "모든 배경화면 음소거"}}, "ja" : {"stringUnit" : {"state" : "translated", "value" : "すべての壁紙を消音"}}, "zh-Hans" : {"stringUnit" : {"state" : "translated", "value" : "所有壁纸静音"}}, "zh-Hant" : {"stringUnit" : {"state" : "translated", "value" : "所有桌布靜音"}}}
     },
+    "Mute all wallpapers is on. Turn it off to change the volume." : {
+      "localizations" : {"pt-BR" : {"stringUnit" : {"state" : "translated", "value" : "“Silenciar todos os papéis de parede” está ativado. Desative para alterar o volume."}}, "ko" : {"stringUnit" : {"state" : "translated", "value" : "‘모든 배경화면 음소거’가 켜져 있습니다. 음량을 변경하려면 끄세요."}}, "ja" : {"stringUnit" : {"state" : "translated", "value" : "「すべての壁紙を消音」がオンです。音量を変更するにはオフにしてください。"}}, "zh-Hans" : {"stringUnit" : {"state" : "translated", "value" : "“所有壁纸静音”已开启。关闭后即可更改音量。"}}, "zh-Hant" : {"stringUnit" : {"state" : "translated", "value" : "「所有桌布靜音」已開啟。關閉後即可更改音量。"}}}
+    },
     "Silences every wallpaper without changing their saved sound or volume. It works together with the rules below." : {
       "localizations" : {"pt-BR" : {"stringUnit" : {"state" : "translated", "value" : "Silencia todos os papéis de parede sem alterar o som ou o volume salvos de cada um. Funciona em conjunto com as regras abaixo."}}, "ko" : {"stringUnit" : {"state" : "translated", "value" : "저장된 사운드나 음량 설정을 변경하지 않고 모든 배경화면의 소리를 끕니다. 아래 규칙과 함께 작동합니다."}}, "ja" : {"stringUnit" : {"state" : "translated", "value" : "保存されているサウンドや音量の設定は変えずに、すべての壁紙を消音します。下のルールとあわせて機能します。"}}, "zh-Hans" : {"stringUnit" : {"state" : "translated", "value" : "让所有壁纸静音，不更改它们已保存的声音或音量。它与下方的规则共同生效。"}}, "zh-Hant" : {"stringUnit" : {"state" : "translated", "value" : "讓所有桌布靜音，不更改它們已儲存的聲音或音量。它會與下方的規則一併生效。"}}}
     },

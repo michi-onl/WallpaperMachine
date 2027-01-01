@@ -289,17 +289,35 @@ final class StatusPanelRenderTests: PanelTestCase {
     XCTAssertEqual(slider.accessibilityValueDescription(), "134%", "and reads the factor's own percentage")
   }
 
-  func testFoldedOptionsLeaveTheWayBackToSoundInView() throws {
-    func ids(muted: Bool, options: Bool) throws -> [String] {
+  func testMuteAllKeepsItsOnePlaceWhateverIsMutedOrFolded() throws {
+    func panel(muted: Bool, options: Bool) throws -> (ids: [String], height: CGFloat) {
       let (hosting, _) = try host(source(input(displays: 1, muted: muted), energy: true), options: options)
-      return AccessibilityElement.everything(in: hosting).compactMap(\.identifier)
+      let ids = AccessibilityElement.everything(in: hosting).compactMap(\.identifier)
+      return (ids, hosting.fittingSize.height)
     }
-    let folded = try ids(muted: false, options: false)
-    XCTAssertTrue(folded.contains("status-panel-options"))
-    for hidden in ["status-panel-scaling-mode", "status-panel-mute-all", "status-panel-energy"] {
-      XCTAssertFalse(folded.contains(hidden), hidden)
+    for options in [false, true] {
+      let (on, off) = (try panel(muted: true, options: options), try panel(muted: false, options: options))
+      XCTAssertEqual(on.height, off.height, "Muting moves nothing")
+      for ids in [on.ids, off.ids] {
+        let mute = try XCTUnwrap(ids.firstIndex(of: "status-panel-mute-all"))
+        XCTAssertLessThan(mute, try XCTUnwrap(ids.firstIndex(of: "status-panel-source")), "above the switcher")
+        XCTAssertEqual(ids.contains("status-panel-scaling-mode"), options)
+        XCTAssertEqual(ids.contains("status-panel-energy"), options)
+      }
     }
-    XCTAssertTrue(try ids(muted: true, options: false).contains("status-panel-mute-all"))
+  }
+
+  func testTheLockedVolumeSaysWhyWhileEverythingIsMuted() async throws {
+    try pinPanelLanguageToEnglish()
+    for muted in [true, false] {
+      let (hosting, controller) = try host(
+        source(input(displays: 1, muted: muted), energy: false, scaling: .init(mode: .fill, factor: 1)))
+      await controller.settled()
+      hosting.layoutSubtreeIfNeeded()
+      let helps = AccessibilityElement.everything(in: hosting).map(\.help)
+      XCTAssertEqual(
+        helps.contains("Mute all wallpapers is on. Turn it off to change the volume."), muted)
+    }
   }
 
   /// The Scale percentage slider moves a percent per key and sends each step for the display on
