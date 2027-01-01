@@ -7,3 +7,4 @@ library-bulk-subscribe
 delete-key
 playlists-live-reorder
 feat/mood-playlists
+fix/stale-mirror-on-replug
