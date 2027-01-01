@@ -459,7 +459,7 @@
     },
     "About WallpaperMachine" : {
       "extractionState" : "manual",
-      "localizations" : {"pt-BR" : {"stringUnit" : {"state" : "translated", "value" : "Sobre o WallpaperMachine"}}, "ko" : {"stringUnit" : {"state" : "translated", "value" : "WallpaperMachine에 관하여"}}, "en" : {"stringUnit" : {"state" : "translated", "value" : "About WallpaperMachine"}}, "ja" : {"stringUnit" : {"state" : "translated", "value" : "WallpaperMachineについて"}}, "zh-Hans" : {"stringUnit" : {"state" : "translated", "value" : "关于 WallpaperMachine"}}, "zh-Hant" : {"stringUnit" : {"state" : "translated", "value" : "關於 WallpaperMachine"}}}
+      "localizations" : {"pt-BR" : {"stringUnit" : {"state" : "translated", "value" : "Sobre o WallpaperMotor"}}, "ko" : {"stringUnit" : {"state" : "translated", "value" : "WallpaperMotor에 관하여"}}, "en" : {"stringUnit" : {"state" : "translated", "value" : "About WallpaperMotor"}}, "ja" : {"stringUnit" : {"state" : "translated", "value" : "WallpaperMotorについて"}}, "zh-Hans" : {"stringUnit" : {"state" : "translated", "value" : "关于 WallpaperMotor"}}, "zh-Hant" : {"stringUnit" : {"state" : "translated", "value" : "關於 WallpaperMotor"}}}
     },
     "Services" : {
       "extractionState" : "manual",
@@ -467,7 +467,7 @@
     },
     "Hide WallpaperMachine" : {
       "extractionState" : "manual",
-      "localizations" : {"pt-BR" : {"stringUnit" : {"state" : "translated", "value" : "Ocultar WallpaperMachine"}}, "ko" : {"stringUnit" : {"state" : "translated", "value" : "WallpaperMachine 가리기"}}, "en" : {"stringUnit" : {"state" : "translated", "value" : "Hide WallpaperMachine"}}, "ja" : {"stringUnit" : {"state" : "translated", "value" : "WallpaperMachineを非表示"}}, "zh-Hans" : {"stringUnit" : {"state" : "translated", "value" : "隐藏 WallpaperMachine"}}, "zh-Hant" : {"stringUnit" : {"state" : "translated", "value" : "隱藏 WallpaperMachine"}}}
+      "localizations" : {"pt-BR" : {"stringUnit" : {"state" : "translated", "value" : "Ocultar WallpaperMotor"}}, "ko" : {"stringUnit" : {"state" : "translated", "value" : "WallpaperMotor 가리기"}}, "en" : {"stringUnit" : {"state" : "translated", "value" : "Hide WallpaperMotor"}}, "ja" : {"stringUnit" : {"state" : "translated", "value" : "WallpaperMotorを非表示"}}, "zh-Hans" : {"stringUnit" : {"state" : "translated", "value" : "隐藏 WallpaperMotor"}}, "zh-Hant" : {"stringUnit" : {"state" : "translated", "value" : "隱藏 WallpaperMotor"}}}
     },
     "Hide Others" : {
       "extractionState" : "manual",
@@ -2223,7 +2223,7 @@
       "localizations" : {"pt-BR" : {"stringUnit" : {"state" : "translated", "value" : "Ajustes…"}}, "ko" : {"stringUnit" : {"state" : "translated", "value" : "설정…"}}, "en" : {"stringUnit" : {"state" : "translated", "value" : "Settings…"}}, "ja" : {"stringUnit" : {"state" : "translated", "value" : "設定…"}}, "zh-Hans" : {"stringUnit" : {"state" : "translated", "value" : "设置…"}}, "zh-Hant" : {"stringUnit" : {"state" : "translated", "value" : "設定…"}}}
     },
     "Quit WallpaperMachine" : {
-      "localizations" : {"pt-BR" : {"stringUnit" : {"state" : "translated", "value" : "Encerrar WallpaperMachine"}}, "ko" : {"stringUnit" : {"state" : "translated", "value" : "WallpaperMachine 종료"}}, "en" : {"stringUnit" : {"state" : "translated", "value" : "Quit WallpaperMachine"}}, "ja" : {"stringUnit" : {"state" : "translated", "value" : "WallpaperMachineを終了"}}, "zh-Hans" : {"stringUnit" : {"state" : "translated", "value" : "退出 WallpaperMachine"}}, "zh-Hant" : {"stringUnit" : {"state" : "translated", "value" : "結束 WallpaperMachine"}}}
+      "localizations" : {"pt-BR" : {"stringUnit" : {"state" : "translated", "value" : "Encerrar WallpaperMotor"}}, "ko" : {"stringUnit" : {"state" : "translated", "value" : "WallpaperMotor 종료"}}, "en" : {"stringUnit" : {"state" : "translated", "value" : "Quit WallpaperMotor"}}, "ja" : {"stringUnit" : {"state" : "translated", "value" : "WallpaperMotorを終了"}}, "zh-Hans" : {"stringUnit" : {"state" : "translated", "value" : "退出 WallpaperMotor"}}, "zh-Hant" : {"stringUnit" : {"state" : "translated", "value" : "結束 WallpaperMotor"}}}
     },
     "Undo" : {
       "localizations" : {"pt-BR" : {"stringUnit" : {"state" : "translated", "value" : "Desfazer"}}, "ko" : {"stringUnit" : {"state" : "translated", "value" : "실행 취소"}}, "en" : {"stringUnit" : {"state" : "translated", "value" : "Undo"}}, "ja" : {"stringUnit" : {"state" : "translated", "value" : "取り消す"}}, "zh-Hans" : {"stringUnit" : {"state" : "translated", "value" : "撤销"}}, "zh-Hant" : {"stringUnit" : {"state" : "translated", "value" : "還原"}}}

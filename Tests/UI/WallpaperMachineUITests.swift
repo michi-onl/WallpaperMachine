@@ -15,7 +15,7 @@ final class WallpaperMachineUITests: XCTestCase {
 
   override func setUpWithError() throws {
     continueAfterFailure = false
-    app = XCUIApplication(bundleIdentifier: "app.wallpapermachine")
+    app = XCUIApplication(bundleIdentifier: "onl.michi.wallpapermotor")
     let identifier = UUID().uuidString
     let root = FileManager.default.temporaryDirectory.appendingPathComponent("WallpaperMachine-ui-\(identifier)")
     let suite = "app.wallpapermachine.tests.ui.\(identifier)"
