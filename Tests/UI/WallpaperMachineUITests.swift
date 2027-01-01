@@ -153,7 +153,7 @@ final class WallpaperMachineUITests: XCTestCase {
     // Empty native windows can be absent from the accessibility tree. Ignore
     // the menu bar and desktop wallpaper windows in the WindowServer check.
     let pid = NSRunningApplication.runningApplications(
-      withBundleIdentifier: "app.wallpapermachine"
+      withBundleIdentifier: "onl.michi.wallpapermotor"
     )
     .max { ($0.launchDate ?? .distantPast) < ($1.launchDate ?? .distantPast) }?.processIdentifier
     XCTAssertNotNil(pid)
