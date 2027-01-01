@@ -61,6 +61,18 @@ def latest_release():
     return tag
 
 
+def fetch_tag(tag):
+    # Without the user's settings: a rewrite of GitHub URLs to SSH would wait for a key in the scheduled job.
+    environment = os.environ | {"GIT_CONFIG_GLOBAL": "/dev/null", "GIT_TERMINAL_PROMPT": "0"}
+    try:
+        done = subprocess.run(["git", "-C", str(ROOT), "fetch", "--quiet", "--no-tags", UPSTREAM, f"refs/tags/{tag}:refs/tags/{tag}"],
+                              env=environment, capture_output=True, text=True, timeout=300)
+    except subprocess.TimeoutExpired:
+        raise MotorError(f"Fetching {tag} took over five minutes.") from None
+    if done.returncode:
+        raise MotorError(f"Could not fetch {tag}: {done.stderr.strip()}")
+
+
 def branches(root=ROOT):
     lines = git("show", f"{IDENTITY}:{BRANCHES}", root=root).splitlines()
     return [IDENTITY, *(line.strip() for line in lines if line.strip() and not line.startswith("#"))]
@@ -95,7 +107,7 @@ def update():
     if git("status", "--porcelain"):
         raise MotorError(f"{ROOT} has uncommitted changes; commit them on their own branch first.")
     tag = latest_release()
-    git("fetch", "--quiet", "--no-tags", UPSTREAM, f"refs/tags/{tag}:refs/tags/{tag}")
+    fetch_tag(tag)
     names = branches()
     wanted = " ".join(git("rev-parse", "--short=12", f"{name}^{{commit}}") for name in [tag, *names])
     built = git("config", "--get", BUILT, check=False).stdout.strip()
