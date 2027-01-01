@@ -77,10 +77,10 @@ final class PanelRootRenderTests: PanelTestCase {
     }
   }
 
-  override func tearDown() async throws {
+  override func tearDownWithError() throws {
     // Each harness bound the shared panel language to its own store.
     PanelLocale.shared.bind(to: .testHost)
-    try await super.tearDown()
+    try super.tearDownWithError()
   }
 
   private func settle() async throws { try await Task.sleep(for: .milliseconds(300)) }

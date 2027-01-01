@@ -10,10 +10,10 @@ import XCTest
 final class InstalledPageRenderTests: PanelTestCase {
   private static let sizes = [NSSize(width: 760, height: 560), NSSize(width: 1240, height: 800)]
 
-  override func tearDown() async throws {
+  override func tearDownWithError() throws {
     // Each test bound the shared panel language to its fixture's own store.
     PanelLocale.shared.bind(to: .testHost)
-    try await super.tearDown()
+    try super.tearDownWithError()
   }
 
   private func specs(count: Int = 14) -> [LibrarySpec] {

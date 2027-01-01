@@ -113,20 +113,26 @@ struct AccessibilityElement {
 /// One request to this app's own element, sent the way a client sends it, is enough; it is made
 /// off the main thread because the app answers it there.
 enum AccessibilityClient {
-  @MainActor private static var connected: Task<Void, Never>?
+  @MainActor private static var isConnected = false
 
-  @MainActor static func connect() async {
-    if connected == nil {
-      let pid = getpid()
-      connected = Task.detached {
-        let app = AXUIElementCreateApplication(pid)
-        AXUIElementSetMessagingTimeout(app, 5)
-        // Both answer "unsupported" from AppKit; the requests themselves are what count.
-        _ = AXUIElementSetAttributeValue(app, "AXManualAccessibility" as CFString, kCFBooleanTrue)
-        _ = AXUIElementSetAttributeValue(app, "AXEnhancedUserInterface" as CFString, kCFBooleanTrue)
-      }
+  /// Runs the main run loop until the request is answered. It is not `async`: XCTest looks only
+  /// every tenth of a second whether an async `setUp` has ended, and every panel test would wait.
+  @MainActor static func connect() {
+    guard !isConnected else { return }
+    isConnected = true
+    let pid = getpid()
+    let answered = DispatchSemaphore(value: 0)
+    DispatchQueue.global().async {
+      let app = AXUIElementCreateApplication(pid)
+      AXUIElementSetMessagingTimeout(app, 5)
+      // Both answer "unsupported" from AppKit; the requests themselves are what count.
+      _ = AXUIElementSetAttributeValue(app, "AXManualAccessibility" as CFString, kCFBooleanTrue)
+      _ = AXUIElementSetAttributeValue(app, "AXEnhancedUserInterface" as CFString, kCFBooleanTrue)
+      answered.signal()
     }
-    await connected?.value
+    while answered.wait(timeout: .now()) == .timedOut {
+      _ = RunLoop.main.run(mode: .default, before: Date().addingTimeInterval(0.01))
+    }
   }
 }
 
