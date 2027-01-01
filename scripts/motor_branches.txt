@@ -8,3 +8,4 @@ delete-key
 playlists-live-reorder
 feat/mood-playlists
 fix/stale-mirror-on-replug
+test/trim-slow-suites
