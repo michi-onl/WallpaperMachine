@@ -91,10 +91,11 @@ final class PanelRootRenderTests: PanelTestCase {
     let store = makeStore().store
     for language in AppLanguage.supported.map(\.tag) {
       let harness = try Harness(test: self, store: store, language: language)
-      for size in [
+      let sizes = [
         NSSize(width: 760, height: 560), NSSize(width: 960, height: 640),
         NSSize(width: 1240, height: 800),
-      ] {
+      ]
+      for (size, _) in PanelTestSupport.layouts(language, sizes: sizes, dark: false) {
         harness.layout(at: size)
         try await settle()
         harness.layout(at: size)
