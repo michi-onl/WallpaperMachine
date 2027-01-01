@@ -8,9 +8,12 @@
 (name, bundle IDs, this script) and the branches in scripts/motor_branches.txt. Nothing is
 committed on `wallpapermotor` by hand: the next update would drop it. The branch only moves when
 the merge, the tests and the build pass; its last state stays as `wallpapermotor-previous`.
+Every run also refreshes the list of changes in .github/README.md, which GitHub shows before README.md,
+and force-pushes `wallpapermotor` to the `fork` remote.
 `install` quits the running copy, and the first time backs up the library and copies the settings.
 """
 import argparse
+import json
 import os
 from pathlib import Path
 import re
@@ -29,6 +32,10 @@ PRODUCT = "wallpapermotor"
 IDENTITY = "wallpapermotor-identity"
 BRANCHES = "scripts/motor_branches.txt"
 BUILT = "motor.built"
+README = ".github/README.md"
+START, END = "<!-- changes:start -->", "<!-- changes:end -->"
+FORK, OWNER = "https://github.com/michi-onl/WallpaperMotor", "michi-onl"
+PULLS = "https://api.github.com/repos/MMFoundation/WallpaperMachine/pulls?state=all&per_page=100&page="
 OLD_DOMAIN, DOMAIN = "app.wallpapermachine", "onl.michi.wallpapermotor"
 INSTALLED = Path("/Applications/WallpaperMotor.app")
 RUNNING = r"^/Applications/Wallpaper(Machine|Motor)\.app/Contents/MacOS/WallpaperMachine"
@@ -103,6 +110,68 @@ def merge(tag, names, root=ROOT):
     return empty
 
 
+def own_pulls():
+    """The fork's pull requests to upstream, newest first."""
+    found, page = [], 1
+    while True:
+        with urllib.request.urlopen(f"{PULLS}{page}", timeout=30) as response:
+            pulls = json.load(response)
+        found += [pull for pull in pulls if (pull["head"]["label"] or "").startswith(f"{OWNER}:")]
+        if len(pulls) < 100:
+            return found
+        page += 1
+
+
+def changes(tag, names, pulls, root=ROOT):
+    """The README's list: what each branch changes and where its pull request stands."""
+    def link(pull):
+        return f"[#{pull['number']}]({pull['html_url']})"
+    lines = [f"Based on upstream [{tag}](https://github.com/MMFoundation/WallpaperMachine/releases/tag/{tag}).", "",
+             "| Change | Branch | Upstream |", "|---|---|---|"]
+    for name in names:
+        if name == IDENTITY:
+            title, state = "Own name, bundle IDs and build script, without upstream's update feed", "Stays here"
+        else:
+            title = (git("log", "--reverse", "--no-merges", "--format=%s", f"origin/main..{name}", root=root).splitlines() or [name])[0]
+            pull = next((pull for pull in pulls if pull["head"]["label"] == f"{OWNER}:{name}"), None)
+            if pull is None:
+                state = "Not proposed yet"
+            elif pull["merged_at"]:
+                state = f"{link(pull)}, merged after {tag}"
+            else:
+                state = f"{link(pull)}, {pull['state']}"
+        lines.append(f"| {title.replace('|', chr(92) + '|')} | [`{name}`]({FORK}/compare/main...{name}) | {state} |")
+    listed = {f"{OWNER}:{name}" for name in names}
+    merged = [pull for pull in pulls if pull["merged_at"] and pull["head"]["label"] not in listed]
+    if merged:
+        lines += ["", "These changes of mine are already in upstream:", "", *(f"- {pull['title']} ({link(pull)})" for pull in merged)]
+    return "\n".join(lines)
+
+
+def refresh_readme(tag, names):
+    try:
+        pulls = own_pulls()
+    except (OSError, ValueError) as error:
+        print(f"Left {README} as it was; GitHub did not list the pull requests: {error}", file=sys.stderr)
+        return
+    path = ROOT / README
+    before, rest = path.read_text(encoding="utf-8").split(START)
+    path.write_text(f"{before}{START}\n{changes(tag, names, pulls)}\n{END}{rest.split(END)[1]}", encoding="utf-8")
+    if git("status", "--porcelain", "--", README):
+        git("commit", "--quiet", "-m", "Update the list of changes in the README", "--", README)
+
+
+def publish():
+    # Forced, as every update rebuilds the branch. BatchMode: the scheduled job cannot answer a prompt.
+    try:
+        done = subprocess.run(["git", "-C", str(ROOT), "push", "--quiet", "--force", "fork", f"{PRODUCT}:{PRODUCT}"],
+                              env=os.environ | {"GIT_SSH_COMMAND": "ssh -o BatchMode=yes"}, capture_output=True, text=True, timeout=300)
+    except subprocess.TimeoutExpired:
+        raise MotorError(f"Pushing {PRODUCT} took over five minutes; the next update tries again.") from None
+    if done.returncode:
+        raise MotorError(f"Could not push {PRODUCT}; the next update tries again: {done.stderr.strip()}")
+
+
 def update():
     if git("status", "--porcelain"):
         raise MotorError(f"{ROOT} has uncommitted changes; commit them on their own branch first.")
@@ -112,12 +181,16 @@ def update():
     wanted = " ".join(git("rev-parse", "--short=12", f"{name}^{{commit}}") for name in [tag, *names])
     built = git("config", "--get", BUILT, check=False).stdout.strip()
     if built == wanted:
+        if git("branch", "--show-current") == PRODUCT:
+            refresh_readme(tag, names)
+            publish()
         print(f"Up to date with {tag}.")
         return None
     start = git("symbolic-ref", "--quiet", "--short", "HEAD", check=False).stdout.strip() or git("rev-parse", "HEAD")
     git("config", "--unset-all", BUILT, check=False)
     try:
         empty = merge(tag, names)
+        refresh_readme(tag, names)
         run("xcodegen", "generate", "--quiet")
         if git("status", "--porcelain", "--", "WallpaperMachine.xcodeproj"):
             git("commit", "--quiet", "-m", "Regenerate the Xcode project", "--", "WallpaperMachine.xcodeproj")
@@ -138,6 +211,7 @@ def update():
     git("config", BUILT, wanted)
     for name in empty:
         print(f"{tag} already contains {name}; remove it from {BRANCHES} on {IDENTITY}.")
+    publish()
     return f"{tag} is built. Install it: python3 {ROOT}/scripts/motor.py install"
 
 

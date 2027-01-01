@@ -1,4 +1,5 @@
-"""`motor.merge`: branches land on the tag, merged ones are named, and a conflict leaves no half-merged tree."""
+"""`motor.merge`: branches land on the tag, merged ones are named, and a conflict leaves no half-merged tree.
+`motor.changes`: the README names every branch with its pull request."""
 from pathlib import Path
 import sys
 import tempfile
@@ -54,6 +55,25 @@ class MergeTests(unittest.TestCase):
         self.commit("file", "resolved")
         motor.merge("v1.0.0", ["one", "two"], root=self.root)
         self.assertEqual((self.root / "file").read_text(), "resolved")
+
+    def test_the_readme_lists_each_branch_and_where_its_pull_request_stands(self):
+        self.git("update-ref", "refs/remotes/origin/main", "base")
+        for name in ("new", "open", "closed", "merged"):
+            self.branch(name, name, f"Add {name} | part")
+            self.commit(name, "Later fix")
+        pulls = [{"number": number, "title": f"feat: {name}", "html_url": f"https://pr/{number}", "state": state,
+                  "merged_at": merged, "head": {"label": f"{motor.OWNER}:{name}"}}
+                 for number, name, state, merged in ((4, "open", "open", None), (3, "closed", "closed", None),
+                                                     (2, "merged", "closed", "2027-01-01"), (1, "old", "closed", "2026-12-01"))]
+        text = motor.changes("v1.0.0", [motor.IDENTITY, "new", "open", "closed", "merged"], pulls, root=self.root)
+        rows = {row.split("`")[1]: row for row in text.splitlines() if "`" in row}
+        self.assertIn("| Stays here |", rows[motor.IDENTITY])
+        self.assertIn("| Add new \\| part |", rows["new"])
+        self.assertIn("| Not proposed yet |", rows["new"])
+        self.assertIn("| [#4](https://pr/4), open |", rows["open"])
+        self.assertIn("| [#3](https://pr/3), closed |", rows["closed"])
+        self.assertIn("| [#2](https://pr/2), merged after v1.0.0 |", rows["merged"])
+        self.assertTrue(text.endswith("already in upstream:\n\n- feat: old ([#1](https://pr/1))"))
 
 
 if __name__ == "__main__":
