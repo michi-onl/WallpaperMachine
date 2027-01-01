@@ -146,6 +146,38 @@ enum PanelTestSupport {
     return (dark && language == "en" ? [false, true] : [false]).flatMap { dark in drawn.map { ($0, dark) } }
   }
 
+  /// Waits until the views below `root` hold still, or for `limit` at the longest: until no view came,
+  /// went, moved or asked for layout for 100 ms in which the main thread kept its time. On a busy
+  /// machine it runs late, and the wait goes on. It never lays out: doing so on every turn sends
+  /// AppKit round the window's constraints until it gives up. Only for a check of the layout; a test
+  /// that needs a picture, a reply or an animation waits for that.
+  static func still(_ root: NSView, atMost limit: Duration) async throws {
+    func layout() -> Int {
+      var hasher = Hasher()
+      func add(_ view: NSView) {
+        hasher.combine(ObjectIdentifier(view))
+        hasher.combine(view.isHidden)
+        hasher.combine(view.needsLayout)
+        hasher.combine(NSStringFromRect(view.frame))
+        view.subviews.forEach(add)
+      }
+      add(root)
+      return hasher.finalize()
+    }
+    let clock = ContinuousClock()
+    let end = clock.now + limit
+    var last = layout()
+    var turns = 0
+    while turns < 5, clock.now < end {
+      let start = clock.now
+      try await Task.sleep(for: .milliseconds(20), tolerance: .zero)
+      let late = clock.now - start > .milliseconds(35)
+      let now = layout()
+      turns = now == last && !late ? turns + 1 : 0
+      last = now
+    }
+  }
+
   /// Skips a test of how the system draws or drives an unshown window where macOS 26 does it
   /// differently from macOS 27 and the difference cannot be observed without a desktop. The
   /// behaviour on macOS 26 is then unverified, not passed: check it there by hand.

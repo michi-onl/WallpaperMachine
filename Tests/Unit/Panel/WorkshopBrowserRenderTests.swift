@@ -39,7 +39,7 @@ final class WorkshopBrowserRenderTests: MediaPanelTestCase {
 
   private func settle(_ host: PanelHost, size: NSSize) async throws {
     host.layout(at: size)
-    try await host.settle(0.35)
+    try await PanelTestSupport.still(host.hosting.view, atMost: .milliseconds(350))
     host.layout(at: size)
   }
 
@@ -214,6 +214,8 @@ final class WorkshopBrowserRenderTests: MediaPanelTestCase {
         host.appearance(dark ? .darkAqua : .aqua)
         try await settle(host, size: size)
         assertFits(host, size, "\(language) \(dark ? "dark" : "light") filters \(Int(size.width))")
+        // Reading the labels takes most of the test, and they depend only on the language.
+        guard size == sizes[0], !dark else { continue }
         // Filters are in the page's accessibility tree. Walking every AppKit subview
         // separately repeats SwiftUI's same accessibility subtree at each nesting level.
         let found = Set(AccessibilityElement(object: host.hosting.view).all().map(\.text))

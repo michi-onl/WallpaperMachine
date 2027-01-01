@@ -89,7 +89,7 @@ final class InspectorRenderTests: InspectorTestCase {
         window.isReleasedWhenClosed = false
         window.contentViewController = hosting
         hosting.view.appearance = NSAppearance(named: dark ? .darkAqua : .aqua)
-        try await settle()
+        try await PanelTestSupport.still(hosting.view, atMost: .milliseconds(300))
         hosting.view.layoutSubtreeIfNeeded()
         let elements = AccessibilityElement.everything(in: hosting.view)
         let text = Set(elements.map(\.text))
@@ -140,7 +140,7 @@ final class InspectorRenderTests: InspectorTestCase {
       let sizes = [NSSize(width: 760, height: 560), NSSize(width: 1240, height: 800)]
       for (size, dark) in PanelTestSupport.layouts(language, sizes: sizes) {
         let (window, hosting) = windowHosting(fixture, size: size, dark: dark)
-        try await settle()
+        try await PanelTestSupport.still(hosting.view, atMost: .milliseconds(300))
         hosting.view.layoutSubtreeIfNeeded()
         let measured = hosting.sizeThatFits(in: size)
         XCTAssertLessThanOrEqual(

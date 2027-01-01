@@ -129,7 +129,7 @@ final class SettingsBHost {
     window.setContentSize(size)
     window.layoutIfNeeded()
     hosting.view.layoutSubtreeIfNeeded()
-    try await Task.sleep(for: .milliseconds(300))
+    try await PanelTestSupport.still(hosting.view, atMost: .milliseconds(300))
     window.layoutIfNeeded()
     hosting.view.layoutSubtreeIfNeeded()
     try await Task.sleep(for: .milliseconds(100))

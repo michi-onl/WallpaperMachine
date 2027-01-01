@@ -97,7 +97,7 @@ final class PanelRootRenderTests: PanelTestCase {
       ]
       for (size, _) in PanelTestSupport.layouts(language, sizes: sizes, dark: false) {
         harness.layout(at: size)
-        try await settle()
+        try await PanelTestSupport.still(harness.hosting.view, atMost: .milliseconds(300))
         harness.layout(at: size)
         let measured = harness.hosting.sizeThatFits(in: size)
         XCTAssertEqual(

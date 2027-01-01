@@ -62,7 +62,7 @@ final class InstalledPageRenderTests: PanelTestCase {
       for (size, dark) in PanelTestSupport.layouts(language, sizes: Self.sizes) {
         let hosted = HostedPanel(panel, size: Self.sizes[1], dark: dark)
         hosted.layout(at: size)
-        try await hosted.settle(0.3)
+        try await PanelTestSupport.still(hosted.hosting.view, atMost: .milliseconds(300))
         hosted.layout(at: size)
         assertFits(hosted, size, "\(language), \(dark ? "dark" : "light"), \(Int(size.width))")
         hosted.close()
@@ -193,13 +193,15 @@ final class InstalledPageRenderTests: PanelTestCase {
     XCTAssertTrue(shell.isInspectorShown)
     PanelLocale.shared.bind(to: panel.controller.appLanguage)
     let controls = ["scope-all", "scope-favorites", "scope-collection", "scope-play", "scope-play-order"]
+    let size = Self.sizes[0]
+    let hosted = HostedPanel(panel, size: size)
+    defer { hosted.close() }
     for language in AppLanguage.supported.map(\.tag) {
       try panel.controller.appLanguage.set(language)
-      let size = Self.sizes[0]
-      let hosted = HostedPanel(panel, size: size)
-      try await hosted.settle(0.5)
+      try await PanelTestSupport.still(hosted.hosting.view, atMost: .milliseconds(500))
       hosted.layout(at: size)
-      try await hosted.settle(0.3)
+      try await PanelTestSupport.still(hosted.hosting.view, atMost: .milliseconds(300))
+      hosted.hosting.view.layoutSubtreeIfNeeded()
       assertFits(hosted, size, "views, \(language)")
       let view = hosted.hosting.view
       let bounds = hosted.window.convertToScreen(view.convert(view.bounds, to: nil))
@@ -224,7 +226,6 @@ final class InstalledPageRenderTests: PanelTestCase {
         XCTAssertNotEqual(
           element("scope-all", in: view)?.label, "All wallpapers", "\(language): the chip follows the language")
       }
-      hosted.close()
     }
   }
 
@@ -249,15 +250,16 @@ final class InstalledPageRenderTests: PanelTestCase {
         XCTAssertEqual(model.emptyState, .emptyFavorites)
       },
     ]
+    let hosted = HostedPanel(panel, size: Self.sizes[0])
+    defer { hosted.close() }
     for language in AppLanguage.supported.map(\.tag) {
       try panel.controller.appLanguage.set(language)
-      let hosted = HostedPanel(panel, size: Self.sizes[0])
       for apply in states {
         apply()
-        try await hosted.settle(0.3)
+        try await PanelTestSupport.still(hosted.hosting.view, atMost: .milliseconds(300))
+        hosted.hosting.view.layoutSubtreeIfNeeded()
         assertFits(hosted, Self.sizes[0], "empty, \(language)")
       }
-      hosted.close()
       // Clears the collection too, so the next language starts from every wallpaper.
       model.clearSearchAndFilters()
     }
@@ -267,12 +269,13 @@ final class InstalledPageRenderTests: PanelTestCase {
     try await empty.loadLibrary()
     PanelLocale.shared.bind(to: empty.controller.appLanguage)
     XCTAssertEqual(empty.controller.library.emptyState, .emptyLibrary)
+    let hostedEmpty = HostedPanel(empty, size: Self.sizes[0])
+    defer { hostedEmpty.close() }
     for language in AppLanguage.supported.map(\.tag) {
       try empty.controller.appLanguage.set(language)
-      let hosted = HostedPanel(empty, size: Self.sizes[0])
-      try await hosted.settle(0.3)
-      assertFits(hosted, Self.sizes[0], "empty library, \(language)")
-      hosted.close()
+      try await PanelTestSupport.still(hostedEmpty.hosting.view, atMost: .milliseconds(300))
+      hostedEmpty.hosting.view.layoutSubtreeIfNeeded()
+      assertFits(hostedEmpty, Self.sizes[0], "empty library, \(language)")
     }
   }
 
@@ -571,7 +574,7 @@ final class InstalledPageRenderTests: PanelTestCase {
     window.isReleasedWhenClosed = false
     window.contentView = hosting
     hosting.layoutSubtreeIfNeeded()
-    try await Task.sleep(for: .milliseconds(250))
+    try await PanelTestSupport.still(hosting, atMost: .milliseconds(250))
     hosting.layoutSubtreeIfNeeded()
     let size = hosting.fittingSize
     window.contentView = nil

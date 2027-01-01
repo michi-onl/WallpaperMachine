@@ -43,8 +43,10 @@ final class WelcomeRenderTests: PanelTestCase {
   func testEveryPageFitsTheSmallestAndTheDefaultWindowInEveryLanguage() async throws {
     try await withPanel(welcomeSeen: false) { panel in
       panel.controller.updater.isAvailable = true
+      let harness = try WelcomeRenderHarness(panel: panel)
+      defer { harness.close() }
       for language in AppLanguage.supported.map(\.tag) {
-        let harness = try WelcomeRenderHarness(panel: panel, language: language)
+        try panel.controller.appLanguage.set(language)
         for (size, _) in PanelTestSupport.layouts(language, sizes: sizes, dark: false) {
           try await harness.layout(at: size)
           XCTAssertTrue(panel.controller.welcome.isOpen, "The host opens the guide by itself")
@@ -57,7 +59,6 @@ final class WelcomeRenderTests: PanelTestCase {
           }
           panel.controller.welcome.go(to: .language)
         }
-        harness.close()
       }
     }
   }
