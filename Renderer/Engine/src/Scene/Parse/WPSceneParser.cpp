@@ -505,8 +505,6 @@ struct ParseContext {
     i32                                                     ortho_w;
     i32                                                     ortho_h;
     fs::VFS*                                                vfs;
-    std::unordered_map<int32_t, std::shared_ptr<SceneNode>> layer_nodes;
-    std::unordered_map<std::string, uint32_t>               layer_name_counts;
     ShaderValueMap             global_base_uniforms;
     std::shared_ptr<SceneNode> effect_camera_node;
     std::shared_ptr<SceneNode> global_camera_node;
@@ -2889,14 +2887,6 @@ void ApplyParticleOverrideControlpoints(const wpscene::ParticleInstanceoverride&
     }
 }
 
-std::shared_ptr<SceneNode> ReuseOrCreateLayerNode(ParseContext& context, int32_t id) {
-    auto node_iterator = context.layer_nodes.find(id);
-    if (node_iterator != context.layer_nodes.end() && node_iterator->second != nullptr) {
-        return node_iterator->second;
-    }
-    return std::make_shared<SceneNode>();
-}
-
 // A camera layer's authored timeline. The editor links a shot's origin to its
 // zoom (`options.parent`), and one playhead drives both, so the shot keeps a
 // single clock: the zoom's when that is animated, else the first origin curve's.
@@ -2962,14 +2952,6 @@ void ApplySceneMultisampling(ParseContext& context, const std::function<uint32_t
     const uint32_t selected = select_samples ? select_samples(requested) : requested;
     target->sample_count = selected <= requested && (selected == 2 || selected == 4 || selected == 8)
         ? selected : 1;
-}
-
-std::string LightRuntimeName(const ParseContext& context, const wpscene::WPLightObject& obj) {
-    if (! obj.name.empty()) {
-        const auto count = context.layer_name_counts.find(obj.name);
-        if (count == context.layer_name_counts.end() || count->second == 0) return obj.name;
-    }
-    return "__we_light_" + std::to_string(obj.id);
 }
 
 bool HasDynamicVisible(const wpscene::WPModelObject& object) { return object.dynamic_visible; }
@@ -3526,7 +3508,6 @@ std::vector<EntryPlan> PlanEntries(ParseContext& context, const nlohmann::json& 
             ++counted[text];
         }
     }
-    context.layer_name_counts = counted;
 
     for (std::size_t at = 0; at < objects.size(); ++at) {
         auto& plan = plans[at];
@@ -3700,7 +3681,6 @@ ParsedLayer& AddLayer(ParseContext& context, std::size_t at, const nlohmann::jso
     }
     layer.node  = MakePlainLayerNode(context, entry, plan, animate);
     layer.plain = plain;
-    if (plan.id != 0) context.layer_nodes[plan.id] = layer.node;
     context.layers.push_back(std::move(layer));
     return context.layers.back();
 }
