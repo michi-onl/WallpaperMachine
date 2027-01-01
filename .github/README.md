@@ -11,7 +11,7 @@ Based on upstream [v1.26.0](https://github.com/MMFoundation/WallpaperMachine/rel
 
 | Change | Branch | Upstream |
 |---|---|---|
-| Own name, bundle IDs and build script, without upstream's update feed | [`wallpapermotor-identity`](https://github.com/michi-onl/WallpaperMotor/compare/main...wallpapermotor-identity) | Stays here |
+| Own name, bundle IDs and build script, without upstream's update feed | [`wallpapermotor-base`](https://github.com/michi-onl/WallpaperMotor/compare/main...wallpapermotor-base) | Stays here |
 | Keep layout and preset IDs when a sync pull replaces them | [`fix/keep-ids-on-sync`](https://github.com/michi-onl/WallpaperMotor/compare/main...fix/keep-ids-on-sync) | Not proposed yet |
 | Keep the wallpaper on screen across a restart | [`fix/keep-wallpaper-across-restart`](https://github.com/michi-onl/WallpaperMotor/compare/main...fix/keep-wallpaper-across-restart) | Not proposed yet |
 | Remove unreachable code | [`refactor/remove-dead-code`](https://github.com/michi-onl/WallpaperMotor/compare/main...refactor/remove-dead-code) | Not proposed yet |

@@ -4,7 +4,7 @@
     python3 scripts/motor.py update     # origin/main + identity + branches -> merge, test, build
     python3 scripts/motor.py install    # sign that build, replace the installed app and open it
 
-`update` rebuilds the `wallpapermotor` branch from upstream's `main`, `wallpapermotor-identity`
+`update` rebuilds the `wallpapermotor` branch from upstream's `main`, `wallpapermotor-base`
 (name, bundle IDs, this script) and the branches in scripts/motor_branches.txt. Nothing is
 committed on `wallpapermotor` by hand: the next update would drop it. The branch only moves when
 the merge, the tests and the build pass; its last state stays as `wallpapermotor-previous`.
@@ -28,7 +28,7 @@ from lib.paths import ROOT, app_bundle
 UPSTREAM = "https://github.com/MMFoundation/WallpaperMachine.git"
 BASE = "origin/main"
 PRODUCT = "wallpapermotor"
-IDENTITY = "wallpapermotor-identity"
+IDENTITY = "wallpapermotor-base"
 BRANCHES = "scripts/motor_branches.txt"
 BUILT = "motor.built"
 README = ".github/README.md"
