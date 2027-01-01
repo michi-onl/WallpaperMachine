@@ -7,3 +7,4 @@ feat/bulk-subscribe
 feat/mood-playlists
 fix/stale-mirror-on-replug
 test/trim-slow-suites
+fix/settings-locked-while-saving
