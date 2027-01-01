@@ -391,6 +391,7 @@ private struct PixivScopeSwitcher: View {
           Text(verbatim: current?.title ?? L("Author"))
             .lineLimit(1)
             .truncationMode(.tail)
+          PanelMenuChevron()
         }
       } else {
         symbol.font(.panel(.controlSmall))
@@ -398,7 +399,7 @@ private struct PixivScopeSwitcher: View {
     }
     .menuStyle(.button)
     .buttonStyle(.panelCapsule)
-    .menuIndicator(showsTitle ? .visible : .hidden)
+    .menuIndicator(.hidden)
     .help(current?.title ?? L("pixiv feeds"))
     .accessibilityLabel(Text("pixiv feeds"))
     .accessibilityValue(current.map { Text(verbatim: $0.title) } ?? Text(verbatim: ""))
