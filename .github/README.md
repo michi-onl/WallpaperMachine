@@ -7,7 +7,7 @@ If you just want the app, get it from [upstream](https://github.com/MMFoundation
 ## What differs from upstream
 
 <!-- changes:start -->
-Based on upstream [v1.26.0](https://github.com/MMFoundation/WallpaperMachine/releases/tag/v1.26.0).
+Based on upstream [main (8bd0a28)](https://github.com/MMFoundation/WallpaperMachine/commit/8bd0a28bf28ed3b852bc17b4304b3badc9646501).
 
 | Change | Branch | Upstream |
 |---|---|---|
@@ -16,15 +16,19 @@ Based on upstream [v1.26.0](https://github.com/MMFoundation/WallpaperMachine/rel
 | Keep the wallpaper on screen across a restart | [`fix/keep-wallpaper-across-restart`](https://github.com/michi-onl/WallpaperMotor/compare/main...fix/keep-wallpaper-across-restart) | Not proposed yet |
 | Remove unreachable code | [`refactor/remove-dead-code`](https://github.com/michi-onl/WallpaperMotor/compare/main...refactor/remove-dead-code) | Not proposed yet |
 | Subscribe to the selected wallpapers on Steam | [`feat/bulk-subscribe`](https://github.com/michi-onl/WallpaperMotor/compare/main...feat/bulk-subscribe) | Not proposed yet |
-| Remove selected wallpapers and widgets with the Delete key | [`delete-key`](https://github.com/michi-onl/WallpaperMotor/compare/main...delete-key) | [#463](https://github.com/MMFoundation/WallpaperMachine/pull/463), merged after v1.26.0 |
-| Show wallpapers moving live when dragging to reorder | [`playlists-live-reorder`](https://github.com/michi-onl/WallpaperMotor/compare/main...playlists-live-reorder) | [#465](https://github.com/MMFoundation/WallpaperMachine/pull/465), merged after v1.26.0 |
+| Let a Focus filter change all displays | [`feat/focus-all-displays`](https://github.com/michi-onl/WallpaperMotor/compare/main...feat/focus-all-displays) | Not proposed yet |
 | Sort wallpapers into playlists by mood and for work | [`feat/mood-playlists`](https://github.com/michi-onl/WallpaperMotor/compare/main...feat/mood-playlists) | Not proposed yet |
 | Show the current wallpaper on a mirror that is plugged back in | [`fix/stale-mirror-on-replug`](https://github.com/michi-onl/WallpaperMotor/compare/main...fix/stale-mirror-on-replug) | Not proposed yet |
+| Stop tests from waiting on asynchronous setup they do not need | [`test/sync-setup`](https://github.com/michi-onl/WallpaperMotor/compare/main...test/sync-setup) | Not proposed yet |
 | Stop tests from waiting on asynchronous setup they do not need | [`test/trim-slow-suites`](https://github.com/michi-onl/WallpaperMotor/compare/main...test/trim-slow-suites) | Not proposed yet |
+| Keep other settings usable while one is changing | [`fix/settings-locked-while-saving`](https://github.com/michi-onl/WallpaperMotor/compare/main...fix/settings-locked-while-saving) | Not proposed yet |
+| feat(menu-bar): make the menu bar panel shorter and easier to read | [`feat/tidy-menu-bar-panel`](https://github.com/michi-onl/WallpaperMotor/compare/main...feat/tidy-menu-bar-panel) | Not proposed yet |
 
 These changes of mine are already in upstream:
 
 - feat(panel): show website logos on links and in the sidebar ([#470](https://github.com/MMFoundation/WallpaperMachine/pull/470))
+- feat(playlists): show wallpapers moving live when dragging to reorder ([#465](https://github.com/MMFoundation/WallpaperMachine/pull/465))
+- fix(panel): remove selected wallpapers and widgets with the Delete key ([#463](https://github.com/MMFoundation/WallpaperMachine/pull/463))
 - feat(playlists): give playlists their own tab ([#458](https://github.com/MMFoundation/WallpaperMachine/pull/458))
 - feat(panel): match push buttons and large controls to macOS ([#457](https://github.com/MMFoundation/WallpaperMachine/pull/457))
 - feat(panel): show rows moving live when dragging to reorder lists ([#455](https://github.com/MMFoundation/WallpaperMachine/pull/455))
