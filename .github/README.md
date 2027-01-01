@@ -12,10 +12,10 @@ Based on upstream [v1.26.0](https://github.com/MMFoundation/WallpaperMachine/rel
 | Change | Branch | Upstream |
 |---|---|---|
 | Own name, bundle IDs and build script, without upstream's update feed | [`wallpapermotor-identity`](https://github.com/michi-onl/WallpaperMotor/compare/main...wallpapermotor-identity) | Stays here |
-| Keep layout and preset IDs when a sync pull replaces them | [`services-stability`](https://github.com/michi-onl/WallpaperMotor/compare/main...services-stability) | Not proposed yet |
+| Keep layout and preset IDs when a sync pull replaces them | [`fix/keep-ids-on-sync`](https://github.com/michi-onl/WallpaperMotor/compare/main...fix/keep-ids-on-sync) | Not proposed yet |
 | Keep the wallpaper on screen across a restart | [`fix/keep-wallpaper-across-restart`](https://github.com/michi-onl/WallpaperMotor/compare/main...fix/keep-wallpaper-across-restart) | Not proposed yet |
 | Remove unreachable code | [`refactor/remove-dead-code`](https://github.com/michi-onl/WallpaperMotor/compare/main...refactor/remove-dead-code) | Not proposed yet |
-| Subscribe to the selected wallpapers on Steam | [`library-bulk-subscribe`](https://github.com/michi-onl/WallpaperMotor/compare/main...library-bulk-subscribe) | Not proposed yet |
+| Subscribe to the selected wallpapers on Steam | [`feat/bulk-subscribe`](https://github.com/michi-onl/WallpaperMotor/compare/main...feat/bulk-subscribe) | Not proposed yet |
 | Remove selected wallpapers and widgets with the Delete key | [`delete-key`](https://github.com/michi-onl/WallpaperMotor/compare/main...delete-key) | [#463](https://github.com/MMFoundation/WallpaperMachine/pull/463), merged after v1.26.0 |
 | Show wallpapers moving live when dragging to reorder | [`playlists-live-reorder`](https://github.com/michi-onl/WallpaperMotor/compare/main...playlists-live-reorder) | [#465](https://github.com/MMFoundation/WallpaperMachine/pull/465), merged after v1.26.0 |
 | Sort wallpapers into playlists by mood and for work | [`feat/mood-playlists`](https://github.com/michi-onl/WallpaperMotor/compare/main...feat/mood-playlists) | Not proposed yet |
