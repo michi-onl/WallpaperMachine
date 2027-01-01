@@ -1,4 +1,4 @@
-"""`motor.merge`: branches land on the tag, merged ones are named, and a conflict leaves no half-merged tree.
+"""`motor.merge`: branches land on the base ref, merged ones are named, and a conflict leaves no half-merged tree.
 `motor.changes`: the README names every branch with its pull request."""
 from pathlib import Path
 import sys
@@ -33,31 +33,32 @@ class MergeTests(unittest.TestCase):
         self.git("checkout", "--quiet", "-b", name, "base")
         self.commit(file, text)
 
-    def test_merges_and_names_a_branch_the_release_already_contains(self):
+    def test_merges_and_names_a_branch_the_base_already_contains(self):
         self.branch("one", "one", "1")
         self.branch("two", "two", "2")
         self.git("checkout", "--quiet", "main")
         self.commit("two", "2")
-        self.git("tag", "v1.0.0")
-        self.assertEqual(motor.merge("v1.0.0", ["one", "two"], root=self.root), ["two"])
+        self.git("update-ref", "refs/remotes/origin/main", "main")
+        self.assertEqual(motor.merge("origin/main", ["one", "two"], root=self.root), ["two"])
         self.assertEqual((self.root / "one").read_text(), "1")
 
     def test_a_conflict_stops_clean_and_its_resolution_is_reused(self):
         self.branch("one", "file", "1")
         self.branch("two", "file", "2")
-        self.git("tag", "v1.0.0", "base")
-        with self.assertRaisesRegex(motor.MotorError, "two does not merge onto v1.0.0: file"):
-            motor.merge("v1.0.0", ["one", "two"], root=self.root)
+        self.git("update-ref", "refs/remotes/origin/main", "base")
+        with self.assertRaisesRegex(motor.MotorError, "two does not merge onto origin/main: file"):
+            motor.merge("origin/main", ["one", "two"], root=self.root)
         self.assertEqual(self.git("status", "--porcelain"), "")
 
         self.git("config", "rerere.enabled", "true")
         motor.git("merge", "two", root=self.root, check=False)
         self.commit("file", "resolved")
-        motor.merge("v1.0.0", ["one", "two"], root=self.root)
+        motor.merge("origin/main", ["one", "two"], root=self.root)
         self.assertEqual((self.root / "file").read_text(), "resolved")
 
     def test_the_readme_lists_each_branch_and_where_its_pull_request_stands(self):
         self.git("update-ref", "refs/remotes/origin/main", "base")
+        base_commit = self.git("rev-parse", "origin/main")
         for name in ("new", "open", "closed", "merged"):
             self.branch(name, name, f"Add {name} | part")
             self.commit(name, "Later fix")
@@ -65,14 +66,15 @@ class MergeTests(unittest.TestCase):
                   "merged_at": merged, "head": {"label": f"{motor.OWNER}:{name}"}}
                  for number, name, state, merged in ((4, "open", "open", None), (3, "closed", "closed", None),
                                                      (2, "merged", "closed", "2027-01-01"), (1, "old", "closed", "2026-12-01"))]
-        text = motor.changes("v1.0.0", [motor.IDENTITY, "new", "open", "closed", "merged"], pulls, root=self.root)
+        text = motor.changes("origin/main", [motor.IDENTITY, "new", "open", "closed", "merged"], pulls, root=self.root)
+        self.assertIn(f"Based on upstream [main ({base_commit[:7]})](https://github.com/MMFoundation/WallpaperMachine/commit/{base_commit}).", text)
         rows = {row.split("`")[1]: row for row in text.splitlines() if "`" in row}
         self.assertIn("| Stays here |", rows[motor.IDENTITY])
         self.assertIn("| Add new \\| part |", rows["new"])
         self.assertIn("| Not proposed yet |", rows["new"])
         self.assertIn("| [#4](https://pr/4), open |", rows["open"])
         self.assertIn("| [#3](https://pr/3), closed |", rows["closed"])
-        self.assertIn("| [#2](https://pr/2), merged after v1.0.0 |", rows["merged"])
+        self.assertIn("| [#2](https://pr/2), merged |", rows["merged"])
         self.assertTrue(text.endswith("already in upstream:\n\n- feat: old ([#1](https://pr/1))"))
 
 

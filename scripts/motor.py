@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""Keep WallpaperMotor, a personal build of WallpaperMachine, on upstream's newest release.
+"""Keep WallpaperMotor, a personal build of WallpaperMachine, on upstream's main branch.
 
-    python3 scripts/motor.py update     # release + identity + branches -> merge, test, build
+    python3 scripts/motor.py update     # origin/main + identity + branches -> merge, test, build
     python3 scripts/motor.py install    # sign that build, replace the installed app and open it
 
-`update` rebuilds the `wallpapermotor` branch from the release tag, `wallpapermotor-identity`
+`update` rebuilds the `wallpapermotor` branch from upstream's `main`, `wallpapermotor-identity`
 (name, bundle IDs, this script) and the branches in scripts/motor_branches.txt. Nothing is
 committed on `wallpapermotor` by hand: the next update would drop it. The branch only moves when
 the merge, the tests and the build pass; its last state stays as `wallpapermotor-previous`.
@@ -16,7 +16,6 @@ import argparse
 import json
 import os
 from pathlib import Path
-import re
 import shutil
 import signal
 import subprocess
@@ -26,8 +25,8 @@ import urllib.request
 
 from lib.paths import ROOT, app_bundle
 
-LATEST = "https://github.com/MMFoundation/WallpaperMachine/releases/latest"
 UPSTREAM = "https://github.com/MMFoundation/WallpaperMachine.git"
+BASE = "origin/main"
 PRODUCT = "wallpapermotor"
 IDENTITY = "wallpapermotor-identity"
 BRANCHES = "scripts/motor_branches.txt"
@@ -60,24 +59,17 @@ def run(*command):
         raise MotorError(f"{' '.join(map(str, command))} failed")
 
 
-def latest_release():
-    with urllib.request.urlopen(LATEST, timeout=30) as response:
-        tag = response.geturl().rsplit("/", 1)[-1]
-    if not re.fullmatch(r"v\d+\.\d+\.\d+", tag):
-        raise MotorError(f"Unexpected release tag: {tag!r}")
-    return tag
-
-
-def fetch_tag(tag):
+def fetch_upstream():
     # Without the user's settings: a rewrite of GitHub URLs to SSH would wait for a key in the scheduled job.
     environment = os.environ | {"GIT_CONFIG_GLOBAL": "/dev/null", "GIT_TERMINAL_PROMPT": "0"}
     try:
-        done = subprocess.run(["git", "-C", str(ROOT), "fetch", "--quiet", "--no-tags", UPSTREAM, f"refs/tags/{tag}:refs/tags/{tag}"],
-                              env=environment, capture_output=True, text=True, timeout=300)
+        done = subprocess.run(
+            ["git", "-C", str(ROOT), "fetch", "--quiet", "--no-tags", UPSTREAM, f"refs/heads/main:refs/remotes/{BASE}"],
+            env=environment, capture_output=True, text=True, timeout=300)
     except subprocess.TimeoutExpired:
-        raise MotorError(f"Fetching {tag} took over five minutes.") from None
+        raise MotorError(f"Fetching {BASE} took over five minutes.") from None
     if done.returncode:
-        raise MotorError(f"Could not fetch {tag}: {done.stderr.strip()}")
+        raise MotorError(f"Could not fetch {BASE}: {done.stderr.strip()}")
 
 
 def branches(root=ROOT):
@@ -85,10 +77,10 @@ def branches(root=ROOT):
     return [IDENTITY, *(line.strip() for line in lines if line.strip() and not line.startswith("#"))]
 
 
-def merge(tag, names, root=ROOT):
-    """Check out `tag` and merge `names`; returns the branches that added nothing."""
+def merge(base, names, root=ROOT):
+    """Check out `base` and merge `names`; returns the branches that added nothing."""
     empty = []
-    git("checkout", "--quiet", "--detach", tag, root=root)
+    git("checkout", "--quiet", "--detach", base, root=root)
     for name in names:
         before = git("rev-parse", "HEAD^{tree}", root=root)
         done = git("-c", "rerere.enabled=true", "-c", "rerere.autoupdate=true", "merge", "--no-ff", "--quiet",
@@ -97,13 +89,13 @@ def merge(tag, names, root=ROOT):
             conflicts = git("diff", "--name-only", "--diff-filter=U", root=root)
             merging = git("rev-parse", "--verify", "--quiet", "MERGE_HEAD", root=root, check=False).returncode == 0
             if conflicts or not merging:
-                base = git("rev-parse", "--short", "HEAD", root=root)
+                head = git("rev-parse", "--short", "HEAD", root=root)
                 git("merge", "--abort", root=root, check=False)
                 raise MotorError(
-                    f"{name} does not merge onto {tag}: {' '.join(conflicts.split()) or done.stderr.strip()}\n"
-                    f"If {tag} already contains it, remove it from {BRANCHES} on {IDENTITY}. Otherwise resolve it once; "
+                    f"{name} does not merge onto {base}: {' '.join(conflicts.split()) or done.stderr.strip()}\n"
+                    f"If {base} already contains it, remove it from {BRANCHES} on {IDENTITY}. Otherwise resolve it once; "
                     f"git remembers the result for the next update:\n  git config rerere.enabled true\n"
-                    f"  git checkout --detach {base} && git merge {name}\n  (fix, git add, git commit)\n  git checkout {PRODUCT}")
+                    f"  git checkout --detach {head} && git merge {name}\n  (fix, git add, git commit)\n  git checkout {PRODUCT}")
             git("commit", "--quiet", "--no-edit", root=root)
         if git("rev-parse", "HEAD^{tree}", root=root) == before:
             empty.append(name)
@@ -122,22 +114,23 @@ def own_pulls():
         page += 1
 
 
-def changes(tag, names, pulls, root=ROOT):
+def changes(base, names, pulls, root=ROOT):
     """The README's list: what each branch changes and where its pull request stands."""
     def link(pull):
         return f"[#{pull['number']}]({pull['html_url']})"
-    lines = [f"Based on upstream [{tag}](https://github.com/MMFoundation/WallpaperMachine/releases/tag/{tag}).", "",
+    commit = git("rev-parse", f"{base}^{{commit}}", root=root)
+    lines = [f"Based on upstream [main ({commit[:7]})]({UPSTREAM.removesuffix('.git')}/commit/{commit}).", "",
              "| Change | Branch | Upstream |", "|---|---|---|"]
     for name in names:
         if name == IDENTITY:
             title, state = "Own name, bundle IDs and build script, without upstream's update feed", "Stays here"
         else:
-            title = (git("log", "--reverse", "--no-merges", "--format=%s", f"origin/main..{name}", root=root).splitlines() or [name])[0]
+            title = (git("log", "--reverse", "--no-merges", "--format=%s", f"{base}..{name}", root=root).splitlines() or [name])[0]
             pull = next((pull for pull in pulls if pull["head"]["label"] == f"{OWNER}:{name}"), None)
             if pull is None:
                 state = "Not proposed yet"
             elif pull["merged_at"]:
-                state = f"{link(pull)}, merged after {tag}"
+                state = f"{link(pull)}, merged"
             else:
                 state = f"{link(pull)}, {pull['state']}"
         lines.append(f"| {title.replace('|', chr(92) + '|')} | [`{name}`]({FORK}/compare/main...{name}) | {state} |")
@@ -148,7 +141,7 @@ def changes(tag, names, pulls, root=ROOT):
     return "\n".join(lines)
 
 
-def refresh_readme(tag, names):
+def refresh_readme(base, names):
     try:
         pulls = own_pulls()
     except (OSError, ValueError) as error:
@@ -156,7 +149,7 @@ def refresh_readme(tag, names):
         return
     path = ROOT / README
     before, rest = path.read_text(encoding="utf-8").split(START)
-    path.write_text(f"{before}{START}\n{changes(tag, names, pulls)}\n{END}{rest.split(END)[1]}", encoding="utf-8")
+    path.write_text(f"{before}{START}\n{changes(base, names, pulls)}\n{END}{rest.split(END)[1]}", encoding="utf-8")
     if git("status", "--porcelain", "--", README):
         git("commit", "--quiet", "-m", "Update the list of changes in the README", "--", README)
 
@@ -175,22 +168,22 @@ def publish():
 def update():
     if git("status", "--porcelain"):
         raise MotorError(f"{ROOT} has uncommitted changes; commit them on their own branch first.")
-    tag = latest_release()
-    fetch_tag(tag)
+    fetch_upstream()
+    short = git("rev-parse", "--short=7", BASE)
     names = branches()
-    wanted = " ".join(git("rev-parse", "--short=12", f"{name}^{{commit}}") for name in [tag, *names])
+    wanted = " ".join(git("rev-parse", "--short=12", f"{name}^{{commit}}") for name in [BASE, *names])
     built = git("config", "--get", BUILT, check=False).stdout.strip()
     if built == wanted:
         if git("branch", "--show-current") == PRODUCT:
-            refresh_readme(tag, names)
+            refresh_readme(BASE, names)
             publish()
-        print(f"Up to date with {tag}.")
+        print(f"Up to date with {BASE} ({short}).")
         return None
     start = git("symbolic-ref", "--quiet", "--short", "HEAD", check=False).stdout.strip() or git("rev-parse", "HEAD")
     git("config", "--unset-all", BUILT, check=False)
     try:
-        empty = merge(tag, names)
-        refresh_readme(tag, names)
+        empty = merge(BASE, names)
+        refresh_readme(BASE, names)
         run("xcodegen", "generate", "--quiet")
         if git("status", "--porcelain", "--", "WallpaperMachine.xcodeproj"):
             git("commit", "--quiet", "-m", "Regenerate the Xcode project", "--", "WallpaperMachine.xcodeproj")
@@ -210,9 +203,9 @@ def update():
     git("checkout", "--quiet", "-B", PRODUCT)
     git("config", BUILT, wanted)
     for name in empty:
-        print(f"{tag} already contains {name}; remove it from {BRANCHES} on {IDENTITY}.")
+        print(f"{BASE} already contains {name}; remove it from {BRANCHES} on {IDENTITY}.")
     publish()
-    return f"{tag} is built. Install it: python3 {ROOT}/scripts/motor.py install"
+    return f"{BASE} ({short}) is built. Install it: python3 {ROOT}/scripts/motor.py install"
 
 
 def quit_running():

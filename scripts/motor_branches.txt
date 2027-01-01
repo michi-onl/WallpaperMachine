@@ -1,11 +1,9 @@
 # Branches merged into WallpaperMotor, in order. Each starts from upstream's main and can be its own pull request.
-# Remove a branch once a release contains it.
+# Remove a branch once upstream's main contains it.
 services-stability
 fix/keep-wallpaper-across-restart
 refactor/remove-dead-code
 library-bulk-subscribe
-delete-key
-playlists-live-reorder
 feat/mood-playlists
 fix/stale-mirror-on-replug
 test/trim-slow-suites
