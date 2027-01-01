@@ -11,10 +11,10 @@ import XCTest
 /// the title bar) is listed in the guide's contract.
 @MainActor
 final class WelcomeRenderTests: PanelTestCase {
-  override func tearDown() async throws {
+  override func tearDownWithError() throws {
     // Each harness bound the shared panel language to its own store.
     PanelLocale.shared.bind(to: .testHost)
-    try await super.tearDown()
+    try super.tearDownWithError()
   }
 
   private let sizes = [NSSize(width: 760, height: 560), NSSize(width: 1240, height: 800)]

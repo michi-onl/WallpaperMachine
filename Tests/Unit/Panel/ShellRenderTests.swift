@@ -9,10 +9,10 @@ import XCTest
 /// sizes of full screen and Split View, and the narrow-window behaviour.
 @MainActor
 final class ShellRenderTests: PanelTestCase {
-  override func tearDown() async throws {
+  override func tearDownWithError() throws {
     // Each host bound the shared panel language to its own store.
     restoreSharedPanelLanguage()
-    try await super.tearDown()
+    try super.tearDownWithError()
   }
 
   private let longError =

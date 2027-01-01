@@ -126,9 +126,9 @@ final class SettingsSectionsRenderTests: PanelTestCase {
     PanelLocale.shared.bind(to: store)
   }
 
-  override func tearDown() async throws {
+  override func tearDownWithError() throws {
     PanelLocale.shared.bind(to: .testHost)
-    try await super.tearDown()
+    try super.tearDownWithError()
   }
 
   // MARK: The pages

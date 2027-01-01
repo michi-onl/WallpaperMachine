@@ -9,9 +9,9 @@ import XCTest
 /// window, and the controls it draws reach the controller (sliders by key, VoiceOver and pointer).
 @MainActor
 final class InspectorRenderTests: InspectorTestCase {
-  override func tearDown() async throws {
+  override func tearDownWithError() throws {
     PanelLocale.shared.bind(to: .testHost)
-    try await super.tearDown()
+    try super.tearDownWithError()
   }
 
   private func settle(_ milliseconds: Int = 300) async throws {
