@@ -4,8 +4,10 @@ fix/keep-ids-on-sync
 fix/keep-wallpaper-across-restart
 refactor/remove-dead-code
 feat/bulk-subscribe
+feat/focus-all-displays
 feat/mood-playlists
 fix/stale-mirror-on-replug
+test/sync-setup
 test/trim-slow-suites
 fix/settings-locked-while-saving
 feat/tidy-menu-bar-panel
