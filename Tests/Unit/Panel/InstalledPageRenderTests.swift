@@ -59,14 +59,12 @@ final class InstalledPageRenderTests: PanelTestCase {
     PanelLocale.shared.bind(to: panel.controller.appLanguage)
     for language in AppLanguage.supported.map(\.tag) {
       try panel.controller.appLanguage.set(language)
-      for dark in [false, true] {
+      for (size, dark) in PanelTestSupport.layouts(language, sizes: Self.sizes) {
         let hosted = HostedPanel(panel, size: Self.sizes[1], dark: dark)
-        for size in Self.sizes {
-          hosted.layout(at: size)
-          try await hosted.settle(0.3)
-          hosted.layout(at: size)
-          assertFits(hosted, size, "\(language), \(dark ? "dark" : "light"), \(Int(size.width))")
-        }
+        hosted.layout(at: size)
+        try await hosted.settle(0.3)
+        hosted.layout(at: size)
+        assertFits(hosted, size, "\(language), \(dark ? "dark" : "light"), \(Int(size.width))")
         hosted.close()
       }
     }
@@ -165,7 +163,7 @@ final class InstalledPageRenderTests: PanelTestCase {
     PanelLocale.shared.bind(to: panel.controller.appLanguage)
     for language in AppLanguage.supported.map(\.tag) {
       try panel.controller.appLanguage.set(language)
-      for size in Self.sizes {
+      for (size, _) in PanelTestSupport.layouts(language, sizes: Self.sizes, dark: false) {
         let hosted = HostedPanel(panel, size: size)
         try await hosted.settle(0.5)
         hosted.layout(at: size)
@@ -253,13 +251,13 @@ final class InstalledPageRenderTests: PanelTestCase {
     ]
     for language in AppLanguage.supported.map(\.tag) {
       try panel.controller.appLanguage.set(language)
+      let hosted = HostedPanel(panel, size: Self.sizes[0])
       for apply in states {
         apply()
-        let hosted = HostedPanel(panel, size: Self.sizes[0])
         try await hosted.settle(0.3)
         assertFits(hosted, Self.sizes[0], "empty, \(language)")
-        hosted.close()
       }
+      hosted.close()
       // Clears the collection too, so the next language starts from every wallpaper.
       model.clearSearchAndFilters()
     }

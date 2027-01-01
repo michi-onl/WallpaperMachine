@@ -137,6 +137,15 @@ enum AccessibilityClient {
 }
 
 enum PanelTestSupport {
+  /// The layouts of a fit test worth drawing in `language`; `sizes` starts with the smallest.
+  /// Words run out of room in the smallest window, so every language is drawn there. The other
+  /// sizes are drawn in English and Brazilian Portuguese, the longest translation, and dark, which
+  /// changes colors and not metrics, in English.
+  static func layouts(_ language: String, sizes: [NSSize], dark: Bool = true) -> [(size: NSSize, dark: Bool)] {
+    let drawn = ["en", "pt-BR"].contains(language) ? sizes : Array(sizes.prefix(1))
+    return (dark && language == "en" ? [false, true] : [false]).flatMap { dark in drawn.map { ($0, dark) } }
+  }
+
   /// Skips a test of how the system draws or drives an unshown window where macOS 26 does it
   /// differently from macOS 27 and the difference cannot be observed without a desktop. The
   /// behaviour on macOS 26 is then unverified, not passed: check it there by hand.
