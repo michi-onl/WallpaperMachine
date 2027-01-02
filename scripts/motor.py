@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Keep WallpaperMotor, a personal build of WallpaperMachine, on upstream's main branch.
 
-    python3 scripts/motor.py update     # origin/main + identity + branches -> merge, test, build
+    python3 scripts/motor.py update     # origin/main + identity + branches -> merge, build, test
     python3 scripts/motor.py install    # sign that build, replace the installed app and open it
 
 `update` rebuilds the `wallpapermotor` branch from upstream's `main`, `wallpapermotor-base`
@@ -205,7 +205,6 @@ def update():
         run("xcodegen", "generate", "--quiet")
         if git("status", "--porcelain", "--", "WallpaperMachine.xcodeproj"):
             git("commit", "--quiet", "-m", "Regenerate the Xcode project", "--", "WallpaperMachine.xcodeproj")
-        run(sys.executable, "scripts/test.py")
         # Packaging changes the built app in place, so the next one starts without it.
         products = app_bundle("Release").parent
         shutil.rmtree(app_bundle("Release"), ignore_errors=True)
@@ -214,6 +213,8 @@ def update():
         # Recompiles only changed Swift files. Upstream's whole-module Release recompiles the app for any change.
         run(sys.executable, "scripts/build.py", "--configuration", "Release", "--xcode-setting", "SWIFT_COMPILATION_MODE=singlefile")
         run(sys.executable, "scripts/package.py", "--configuration", "Release", "--check")
+        # After the build: the tests link the renderer that it compiles.
+        run(sys.executable, "scripts/test.py")
     except BaseException:
         git("checkout", "--quiet", "--force", start)
         raise

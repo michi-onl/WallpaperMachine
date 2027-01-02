@@ -11,3 +11,6 @@ test/sync-setup
 test/trim-slow-suites
 fix/settings-locked-while-saving
 feat/tidy-menu-bar-panel
+fix/keep-unchanged-bindings
+fix/stamp-commit-outside-rust
+test/run-script-tests-beside-the-build
