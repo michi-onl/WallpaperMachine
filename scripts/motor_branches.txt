@@ -11,3 +11,4 @@ test/sync-setup
 test/trim-slow-suites
 fix/settings-locked-while-saving
 feat/tidy-menu-bar-panel
+fix/menu-bar-panel-full-screen
