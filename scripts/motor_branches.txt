@@ -13,3 +13,4 @@ fix/settings-locked-while-saving
 feat/tidy-menu-bar-panel
 fix/menu-bar-panel-full-screen
 feat/show-smart-playlist-matches
+fix/settings-names-and-menu-arrow
