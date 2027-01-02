@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Keep WallpaperMotor, a personal build of WallpaperMachine, on upstream's main branch.
 
-    python3 scripts/motor.py update     # origin/main + identity + branches -> merge, test, build
+    python3 scripts/motor.py update     # origin/main + identity + branches -> merge, build, test
     python3 scripts/motor.py install    # sign that build, replace the installed app and open it
 
 `update` rebuilds the `wallpapermotor` branch from upstream's `main`, `wallpapermotor-base`
@@ -20,6 +20,7 @@ import shutil
 import signal
 import subprocess
 import sys
+import tempfile
 import time
 import urllib.request
 
@@ -102,6 +103,22 @@ def merge(base, names, root=ROOT):
     return empty
 
 
+def merged(base, names, root=ROOT):
+    """Merge in a temporary worktree; returns the merge commit and the branches that added nothing.
+
+    In `root` the merges would rewrite every file the branches touch, and the builds would
+    recompile files that end up as they were.
+    """
+    with tempfile.TemporaryDirectory() as directory:
+        worktree = Path(directory) / "merge"
+        git("worktree", "add", "--quiet", "--detach", worktree, base, root=root)
+        try:
+            empty = merge(base, names, root=worktree)
+            return git("rev-parse", "HEAD", root=worktree), empty
+        finally:
+            git("worktree", "remove", "--force", worktree, root=root)
+
+
 def own_pulls():
     """The fork's pull requests to upstream, newest first."""
     found, page = [], 1
@@ -182,19 +199,22 @@ def update():
     start = git("symbolic-ref", "--quiet", "--short", "HEAD", check=False).stdout.strip() or git("rev-parse", "HEAD")
     git("config", "--unset-all", BUILT, check=False)
     try:
-        empty = merge(BASE, names)
+        commit, empty = merged(BASE, names)
+        git("checkout", "--quiet", "--detach", commit)
         refresh_readme(BASE, names)
         run("xcodegen", "generate", "--quiet")
         if git("status", "--porcelain", "--", "WallpaperMachine.xcodeproj"):
             git("commit", "--quiet", "-m", "Regenerate the Xcode project", "--", "WallpaperMachine.xcodeproj")
-        run(sys.executable, "scripts/test.py")
         # Packaging changes the built app in place, so the next one starts without it.
         products = app_bundle("Release").parent
         shutil.rmtree(app_bundle("Release"), ignore_errors=True)
         for image in products.glob("*.dmg*"):
             image.unlink()
-        run(sys.executable, "scripts/build.py", "--configuration", "Release")
+        # Recompiles only changed Swift files. Upstream's whole-module Release recompiles the app for any change.
+        run(sys.executable, "scripts/build.py", "--configuration", "Release", "--xcode-setting", "SWIFT_COMPILATION_MODE=singlefile")
         run(sys.executable, "scripts/package.py", "--configuration", "Release", "--check")
+        # After the build: the tests link the renderer that it compiles.
+        run(sys.executable, "scripts/test.py")
     except BaseException:
         git("checkout", "--quiet", "--force", start)
         raise
