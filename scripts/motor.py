@@ -193,7 +193,8 @@ def update():
         shutil.rmtree(app_bundle("Release"), ignore_errors=True)
         for image in products.glob("*.dmg*"):
             image.unlink()
-        run(sys.executable, "scripts/build.py", "--configuration", "Release")
+        # Recompiles only changed Swift files. Upstream's whole-module Release recompiles the app for any change.
+        run(sys.executable, "scripts/build.py", "--configuration", "Release", "--xcode-setting", "SWIFT_COMPILATION_MODE=singlefile")
         run(sys.executable, "scripts/package.py", "--configuration", "Release", "--check")
     except BaseException:
         git("checkout", "--quiet", "--force", start)
