@@ -56,6 +56,14 @@ class MergeTests(unittest.TestCase):
         motor.merge("origin/main", ["one", "two"], root=self.root)
         self.assertEqual((self.root / "file").read_text(), "resolved")
 
+    def test_merging_leaves_the_working_tree_alone(self):
+        self.branch("one", "one", "1")
+        self.git("checkout", "--quiet", "main")
+        commit, empty = motor.merged("base", ["one"], root=self.root)
+        self.assertEqual((self.git("show", f"{commit}:one"), empty), ("1", []))
+        self.assertFalse((self.root / "one").exists())
+        self.assertEqual(len(self.git("worktree", "list").splitlines()), 1)
+
     def test_the_readme_lists_each_branch_and_where_its_pull_request_stands(self):
         self.git("update-ref", "refs/remotes/origin/main", "base")
         base_commit = self.git("rev-parse", "origin/main")

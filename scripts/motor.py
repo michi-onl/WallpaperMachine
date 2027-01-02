@@ -20,6 +20,7 @@ import shutil
 import signal
 import subprocess
 import sys
+import tempfile
 import time
 import urllib.request
 
@@ -102,6 +103,22 @@ def merge(base, names, root=ROOT):
     return empty
 
 
+def merged(base, names, root=ROOT):
+    """Merge in a temporary worktree; returns the merge commit and the branches that added nothing.
+
+    In `root` the merges would rewrite every file the branches touch, and the builds would
+    recompile files that end up as they were.
+    """
+    with tempfile.TemporaryDirectory() as directory:
+        worktree = Path(directory) / "merge"
+        git("worktree", "add", "--quiet", "--detach", worktree, base, root=root)
+        try:
+            empty = merge(base, names, root=worktree)
+            return git("rev-parse", "HEAD", root=worktree), empty
+        finally:
+            git("worktree", "remove", "--force", worktree, root=root)
+
+
 def own_pulls():
     """The fork's pull requests to upstream, newest first."""
     found, page = [], 1
@@ -182,7 +199,8 @@ def update():
     start = git("symbolic-ref", "--quiet", "--short", "HEAD", check=False).stdout.strip() or git("rev-parse", "HEAD")
     git("config", "--unset-all", BUILT, check=False)
     try:
-        empty = merge(BASE, names)
+        commit, empty = merged(BASE, names)
+        git("checkout", "--quiet", "--detach", commit)
         refresh_readme(BASE, names)
         run("xcodegen", "generate", "--quiet")
         if git("status", "--porcelain", "--", "WallpaperMachine.xcodeproj"):
